@@ -12,6 +12,8 @@ specification comes first, and the libraries follow it.
 You need [uv](https://docs.astral.sh/uv/). You do not need a MoonBoard.
 
 ```console
+git clone --recurse-submodules https://github.com/ArcaneDiver/moonboard-ble-python
+cd moonboard-ble-python
 uv sync                    # create the environment
 uv run pytest --cov        # run the tests
 uv run mypy                # check the types
@@ -22,9 +24,16 @@ uv run pdoc moonboard_ble  # preview the API reference
 
 `uvx pre-commit install` runs the quick checks before every commit.
 
-Coverage must stay at 100%. The tests in `tests/test_vectors.py` use files copied from the
-specification: do not edit them here. To move to a new version of the specification, run
-`uv run python scripts/update_vectors.py vX.Y.Z`.
+Coverage must stay at 100%.
+
+The specification is a git submodule in `spec/`, and its test vectors are part of the tests.
+If that directory is empty, run `git submodule update --init`. To move to a new version:
+
+```console
+git -C spec fetch --tags
+git -C spec checkout vX.Y.Z
+git add spec
+```
 
 ## Pull requests
 

@@ -46,7 +46,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/examples", "/CHANGELOG.md"]
+include = ["/src", "/tests", "/examples", "/spec/vectors", "/CHANGELOG.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -67,7 +67,10 @@ exclude_also = ["if TYPE_CHECKING:"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests", "examples", "scripts"]
+files = ["src", "tests", "examples"]
+
+[tool.ruff]
+extend-exclude = ["spec"] # a submodule, with its own checks
 
 [tool.ruff.lint]
 select = [
@@ -95,4 +98,3 @@ convention = "google"
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
 "examples/**" = ["D103"]
-"scripts/**" = ["D103"]
