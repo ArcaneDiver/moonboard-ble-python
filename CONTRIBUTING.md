@@ -57,7 +57,7 @@ store. It needs a one-time setup:
 - on PyPI, a publisher for this repository with workflow `release.yml` and environment
   `pypi`. Before the first release, add it as a [pending publisher][pending];
 - on GitHub, an environment named `pypi` with a required reviewer, and Pages set to deploy
-  from GitHub Actions.
+  from GitHub Actions. The `github-pages` environment has to allow tags named `v*`.
 
 [pending]: https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/
 [trusted]: https://docs.pypi.org/trusted-publishers/
