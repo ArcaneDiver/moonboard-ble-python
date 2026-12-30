@@ -1,0 +1,29 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened. Include the full traceback.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The smallest program that shows the problem
+      render: python
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: moonboard-ble, bleak, Python and operating system
+    validations:
+      required: true
+  - type: input
+    id: controller
+    attributes:
+      label: Controller
+      description: Model and version if you know them, or the DIY firmware
