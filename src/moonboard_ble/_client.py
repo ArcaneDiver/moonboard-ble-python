@@ -120,8 +120,9 @@ class MoonBoard:
             UnsupportedControllerError: The device speaks another protocol.
         """
         async with self._lock:
-            if self._link is None:
-                self._link = await self._open(self._device or await self._find())
+            if self._link is not None:
+                return
+            self._link = await self._open(self._device or await self._find())
 
     async def disconnect(self) -> None:
         """Close the connection. Does nothing if not connected.
