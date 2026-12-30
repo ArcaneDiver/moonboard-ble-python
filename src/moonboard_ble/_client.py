@@ -28,6 +28,9 @@ WRITE_CHARACTERISTICS = (
     "6e400002-b5a3-f393-e0a9-e50e24dcca9e",  # Nordic UART
     "713d0003-503e-4c75-ba94-3148f18d941e",  # RedBearLab
 )
+# BlueZ was measured to take about 2.5 seconds. Giving up early could leave the
+# controller connected, and unreachable for everyone else.
+DISCONNECT_TIMEOUT = 10.0
 PRO_SERVICE = "7a112233-4455-6677-8899-aabbccddee01"
 # How BLE failures surface: from bleak, from asyncio, or from the system.
 RADIO_ERRORS = (BleakError, TimeoutError, OSError)
@@ -80,7 +83,7 @@ class MoonBoard:
             only safe with a controller that you know can take it.
         connect_timeout: Time limit to find the controller, and again to connect
             to it, in seconds.
-        write_timeout: Time limit for each write and to disconnect, in seconds.
+        write_timeout: Time limit for each write, in seconds.
         on_disconnect: Called when the connection is lost. Not called after
             `disconnect`.
     """
@@ -228,7 +231,7 @@ class MoonBoard:
 
     async def _close(self, client: BleakClient) -> None:
         try:
-            async with asyncio.timeout(self._write_timeout):
+            async with asyncio.timeout(DISCONNECT_TIMEOUT):
                 await client.disconnect()
         except RADIO_ERRORS as error:
             _log.warning("the controller did not disconnect cleanly: %r", error)

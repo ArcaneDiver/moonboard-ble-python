@@ -59,6 +59,7 @@ class Radio:
         self.write_error: Exception | None = None
         self.write_hangs = False
         self.disconnect_hangs = False
+        self.disconnect_delay = 0.0
         self.write_gate: asyncio.Event | None = None
         self.writes: list[tuple[str, bytes, bool]] = []
         self.write_times: list[float] = []
@@ -93,6 +94,7 @@ class FakeClient:
         self.disconnects += 1
         if self.radio.disconnect_hangs:
             await asyncio.sleep(3600)
+        await asyncio.sleep(self.radio.disconnect_delay)
         self.drop()
 
     def drop(self) -> None:
@@ -349,7 +351,10 @@ async def test_a_failure_after_cancellation_is_not_reported_twice(radio: Radio) 
     assert not board.is_connected
 
 
-async def test_a_radio_that_stops_answering(radio: Radio) -> None:
+async def test_a_radio_that_stops_answering(
+    radio: Radio, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(client_module, "DISCONNECT_TIMEOUT", 0.05)
     radio.write_hangs = radio.disconnect_hangs = True
     board = MoonBoard(write_timeout=0.05)
     await board.connect()
@@ -371,9 +376,23 @@ async def test_a_failed_write_closes_the_connection(radio: Radio) -> None:
     assert radio.clients[0].disconnects == 1
 
 
-async def test_disconnect_does_not_hang(radio: Radio) -> None:
+async def test_disconnecting_can_take_longer_than_a_write(
+    radio: Radio, caplog: pytest.LogCaptureFixture
+) -> None:
+    """On Linux a real controller takes about 2.5 seconds."""
+    radio.disconnect_delay = 0.1
+    async with MoonBoard(write_timeout=0.01):
+        pass
+    assert not radio.clients[0].is_connected
+    assert caplog.records == []
+
+
+async def test_disconnect_does_not_hang(
+    radio: Radio, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(client_module, "DISCONNECT_TIMEOUT", 0.05)
     radio.disconnect_hangs = True
-    board = MoonBoard(write_timeout=0.05)
+    board = MoonBoard()
     await board.connect()
     async with asyncio.timeout(1):
         await board.disconnect()
